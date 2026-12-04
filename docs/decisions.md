@@ -688,3 +688,7 @@ Flutter 3.50.0 的 Windows x64 Profile 对照使用 RTX 4070 Ti SUPER、165 Hz �
 macOS Runner 在 [Info.plist](../macos/Runner/Info.plist) 中将 `FLTEnableImpeller` 设为布尔值 `false`，主窗口和独立播放窗口共用 Skia（Metal）。Debug、Profile 和 Release 均使用这份配置。重新构建后，从动态打开视频和恢复播放窗口尺寸的行为仍需在 Mac 上复测。
 
 Linux 按用户选择同样使用 Skia。[GTK Runner](../linux/runner/my_application.cc) 在创建 Flutter 视图前调用 `fl_dart_project_set_enable_impeller(project, FALSE)`。AppImage 和 Flatpak 均使用此 Runner。
+
+## D101：Android 普通音频默认 AudioTrack 以兼容全局音效
+
+**决定（2026-12-04）**：按用户要求，在不改变 mpv 解码和格式兼容性的前提下，让 Android 普通音频像音乐播放器一样被全局音效识别。Auto 的尝试顺序改为 AudioTrack、OpenSL ES、AAudio；AAudio 仍作为显式低延迟选项保留。原因是 AudioTrack 由系统分配有效 audio session，可被 RootlessJamesDSP 等通过 `AudioPlaybackCapture`／`AudioEffect` 发现；AAudio 未显式分配 session 时使用 `AAUDIO_SESSION_ID_NONE`，全局音效无法挂接，低延迟 MMAP 路径也可能不被录屏捕获。旧快照的 Auto 性能模式迁移顺序同步改为 AudioTrack 优先。JOC 走 Media3 的系统 AudioTrack，不受影响；压缩透传不经过该 PCM 链。原因、设备证据与默认值未构建边界见[Android 音频输出与全局音效识别](validation/android-audio-output-global-eq-2026-12-04.md)。

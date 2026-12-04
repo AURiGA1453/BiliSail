@@ -1,6 +1,9 @@
 /// Android PCM output selection. mpv tries the Auto list in order.
+/// AudioTrack comes first so the system can assign an audio session and route
+/// the stream through playback capture or global audio effects. AAudio remains
+/// available explicitly for low-latency playback.
 enum AndroidAudioDriver {
-  auto('Auto', 'aaudio,opensles,audiotrack'),
+  auto('Auto', 'audiotrack,opensles,aaudio'),
   aaudio('AAudio', 'aaudio'),
   opensles('OpenSL ES', 'opensles'),
   audiotrack('AudioTrack', 'audiotrack');

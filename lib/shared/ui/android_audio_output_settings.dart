@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 extension AndroidAudioOutputDescriptions on AndroidAudioOutput {
   String get driverHint => switch (driver) {
-    AndroidAudioDriver.auto => '依次尝试 AAudio、OpenSL ES、AudioTrack。',
+    AndroidAudioDriver.auto => '依次尝试 AudioTrack、OpenSL ES、AAudio，优先兼容系统音效和录屏。',
     AndroidAudioDriver.opensles => '固定使用 OpenSL ES 输出。',
-    AndroidAudioDriver.aaudio => '固定使用 Android 原生 AAudio 输出。',
-    AndroidAudioDriver.audiotrack => '固定使用系统 AudioTrack 输出。',
+    AndroidAudioDriver.aaudio => '固定使用 Android 原生 AAudio 输出；部分设备上系统音效或录屏无法识别。',
+    AndroidAudioDriver.audiotrack => '固定使用系统 AudioTrack 输出；可被全局音效和录屏识别。',
   };
 
   String get modeHint => switch (mode) {
     AndroidAudioPerformanceMode.none => '由系统决定普通音频输出的延迟和功耗。',
-    AndroidAudioPerformanceMode.lowLatency => '优先降低音频延迟，部分设备可能限制系统音效。',
+    AndroidAudioPerformanceMode.lowLatency => '优先降低音频延迟；可能使用不可录屏或不可挂系统音效的输出路径。',
     AndroidAudioPerformanceMode.powerSaving => '优先降低功耗，音频延迟可能增加。',
   };
 }

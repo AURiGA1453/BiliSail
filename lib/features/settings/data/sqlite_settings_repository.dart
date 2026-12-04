@@ -532,7 +532,7 @@ class SqliteSettingsRepository implements SettingsRepository {
       _ => null,
     };
     final legacyMode = switch (driver) {
-      AndroidAudioDriver.auto => aaudio ?? openSl ?? audioTrack,
+      AndroidAudioDriver.auto => audioTrack ?? openSl ?? aaudio,
       AndroidAudioDriver.aaudio => aaudio,
       AndroidAudioDriver.opensles => openSl,
       AndroidAudioDriver.audiotrack => audioTrack,

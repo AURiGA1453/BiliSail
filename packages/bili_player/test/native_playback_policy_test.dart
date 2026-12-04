@@ -6,9 +6,13 @@ import 'package:bili_player/src/native_readiness.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Auto prefers AudioTrack for system audio effects', () {
+    expect(AndroidAudioDriver.auto.mpvValue, 'audiotrack,opensles,aaudio');
+  });
+
   test('changing the driver or its active mode reloads once', () async {
     final properties = {
-      'ao': 'aaudio,opensles,audiotrack',
+      'ao': 'audiotrack,opensles,aaudio',
       'current-ao': 'opensles',
       'opensles-performance-mode': 'LATENCY',
       'aaudio-performance-mode': 'none',
@@ -114,7 +118,7 @@ void main() {
           expect(writes, isNot(contains('audio-spdif')));
           expect(
             values['ao'],
-            android ? 'aaudio,opensles,audiotrack' : 'opensles',
+            android ? 'audiotrack,opensles,aaudio' : 'opensles',
           );
           expect(values['hr-seek'], 'default');
           expect(values['hr-seek-framedrop'], 'yes');

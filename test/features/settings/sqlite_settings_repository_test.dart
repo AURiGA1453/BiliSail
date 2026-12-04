@@ -58,8 +58,8 @@ void main() {
           'androidAudioDriver': driver.name,
         });
         final expected = switch (driver) {
-          AndroidAudioDriver.aaudio ||
-          AndroidAudioDriver.auto => AndroidAudioPerformanceMode.powerSaving,
+          AndroidAudioDriver.aaudio => AndroidAudioPerformanceMode.powerSaving,
+          AndroidAudioDriver.auto => AndroidAudioPerformanceMode.none,
           AndroidAudioDriver.opensles => AndroidAudioPerformanceMode.lowLatency,
           AndroidAudioDriver.audiotrack => AndroidAudioPerformanceMode.none,
         };
