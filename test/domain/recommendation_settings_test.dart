@@ -59,6 +59,27 @@ void main() {
     );
     expect(saved.filterKey, RecommendationSettings().filterKey);
   });
+  test('home recommendations stay visible unless explicitly disabled', () {
+    expect(RecommendationSettings().showHomeRecommendations, isTrue);
+    expect(
+      const RecommendationSettings.defaults().showHomeRecommendations,
+      isTrue,
+    );
+    expect(RecommendationSettings.fromJson({}).showHomeRecommendations, isTrue);
+    expect(
+      RecommendationSettings.fromJson({'showHomeRecommendations': false})
+          .showHomeRecommendations,
+      isFalse,
+    );
+    final hidden = RecommendationSettings().copyWith(
+      showHomeRecommendations: false,
+    );
+    expect(
+      RecommendationSettings.fromJson(hidden.toJson()).showHomeRecommendations,
+      isFalse,
+    );
+    expect(hidden.filterKey, RecommendationSettings().filterKey);
+  });
   test('custom thresholds persist and enforce numeric limits', () {
     final custom = RecommendationSettings(
       minimumLikeRatio: 7,

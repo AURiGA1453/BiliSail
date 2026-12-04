@@ -16,6 +16,7 @@ import '../../../shared/ui/retained_tab_view.dart';
 import '../../../shared/ui/content_section_tabs.dart';
 import '../../../shared/ui/dynamic_compose_dialog.dart';
 import '../../../shared/ui/video_card_feedback.dart';
+import '../../../shared/application/recommendation_filter_provider.dart';
 import '../application/dynamic_authors_controller.dart';
 import '../application/home_controller.dart';
 import '../application/feed_controller.dart';
@@ -24,6 +25,7 @@ import '../application/app_recommendation_identity.dart';
 import '../domain/home_channel.dart';
 import 'home_content.dart';
 import 'home_channel_swipe.dart';
+import 'home_search_landing.dart';
 import 'popular_feed.dart';
 import 'feed_video_grid.dart';
 import 'dynamic_author_filter.dart';
@@ -99,13 +101,14 @@ final class _FeedScreenState extends ConsumerState<FeedScreen> {
 
   void _selectChannel() {
     Future<void>.microtask(() {
-      if (mounted) {
-        if (widget.channel != HomeChannel.popular &&
-            widget.channel != HomeChannel.ranking) {
-          ref
-              .read(feedControllerProvider.notifier)
-              .selectChannel(widget.channel);
-        }
+      if (!mounted) return;
+      if (widget.channel == HomeChannel.recommended &&
+          !ref.read(recommendationSettingsProvider).showHomeRecommendations) {
+        return;
+      }
+      if (widget.channel != HomeChannel.popular &&
+          widget.channel != HomeChannel.ranking) {
+        ref.read(feedControllerProvider.notifier).selectChannel(widget.channel);
       }
     });
   }
@@ -164,6 +167,18 @@ final class _FeedScreenState extends ConsumerState<FeedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      recommendationSettingsProvider.select(
+        (settings) => settings.showHomeRecommendations,
+      ),
+      (previous, next) {
+        if (next &&
+            previous == false &&
+            widget.channel == HomeChannel.recommended) {
+          _selectChannel();
+        }
+      },
+    );
     final onChanged = widget.onChannelChanged;
     final content = onChanged == null
         ? _page(context, widget.channel, true)
@@ -454,8 +469,16 @@ final class _HomeChannelPageState extends ConsumerState<_HomeChannelPage> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = ref.watch(feedControllerProvider.notifier);
     final channel = widget.channel;
+    final showRecommendations = ref.watch(
+      recommendationSettingsProvider.select(
+        (settings) => settings.showHomeRecommendations,
+      ),
+    );
+    if (channel == HomeChannel.recommended && !showRecommendations) {
+      return const HomeSearchLanding();
+    }
+    final controller = ref.watch(feedControllerProvider.notifier);
     final feed = channel.hasVideoFeed
         ? ref.watch(
             feedControllerProvider.select((current) {

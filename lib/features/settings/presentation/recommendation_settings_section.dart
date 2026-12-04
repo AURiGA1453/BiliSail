@@ -125,6 +125,13 @@ final class _RecommendationSettingsSectionState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _toggle(
+          '显示首页推荐内容',
+          '关闭后首页“推荐”频道改为搜索提示，不再加载推荐视频；热门、分区等其他频道不受影响。',
+          s.showHomeRecommendations,
+          (current, value) => current.copyWith(showHomeRecommendations: value),
+        ),
+        const Divider(),
         const Text('推荐来源'),
         Wrap(
           spacing: 8,

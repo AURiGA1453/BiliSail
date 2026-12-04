@@ -134,11 +134,13 @@ void main() {
       );
       final legacy = await repository.load();
       expect(legacy.recommendations.reportInteractions, isTrue);
+      expect(legacy.recommendations.showHomeRecommendations, isTrue);
       expect(
         legacy.recommendations.toJson(),
         const RecommendationSettings.defaults().toJson(),
       );
       final selected = RecommendationSettings(
+        showHomeRecommendations: false,
         openStoryCardsInFeed: true,
         reportInteractions: false,
         keepPrevious: true,
@@ -204,7 +206,26 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('推荐流设置'), findsOneWidget);
+        final homeRecommendations = find.widgetWithText(
+          SwitchListTile,
+          '显示首页推荐内容',
+        );
+        expect(
+          tester.widget<SwitchListTile>(homeRecommendations).value,
+          isTrue,
+        );
+        await tester.tap(homeRecommendations);
+        await tester.pumpAndSettle();
+        expect(
+          repository.value.recommendations.showHomeRecommendations,
+          !failSave,
+        );
+        expect(
+          tester.widget<SwitchListTile>(homeRecommendations).value,
+          !failSave,
+        );
         final desktop = find.widgetWithText(ChoiceChip, '桌面端 / PC');
+        await tester.ensureVisible(desktop);
         await tester.tap(desktop);
         await tester.pumpAndSettle();
         expect(tester.widget<ChoiceChip>(desktop).selected, !failSave);

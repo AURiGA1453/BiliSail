@@ -2,6 +2,7 @@ import '../../support/material_tooltip_finder.dart';
 
 import 'package:bilisail/domain/app_failure.dart';
 import 'package:bilisail/domain/page_result.dart';
+import 'package:bilisail/domain/recommendation_settings.dart';
 import 'package:bilisail/domain/request_cancellation.dart';
 import 'package:bilisail/domain/video.dart';
 import 'package:bilisail/features/feed/application/feed_controller.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bilisail/shared/ui/video_card.dart';
 import 'package:bilisail/shared/ui/bili_badges.dart';
 import 'package:bilisail/features/feed/presentation/home_feed_cards.dart';
+import 'package:bilisail/shared/application/recommendation_filter_provider.dart';
 
 void main() {
   testWidgets(
@@ -85,6 +87,41 @@ void main() {
             .pixels,
         closeTo(offset, 1),
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'disabled home recommendations show a search prompt without loading',
+    (tester) async {
+      final repository = _FeedRepository();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            feedRepositoryProvider.overrideWithValue(repository),
+            homeRepositoryProvider.overrideWithValue(_HomeRepository()),
+            recommendationSettingsProvider.overrideWith(
+              (ref) => RecommendationSettings(
+                showHomeRecommendations: ref.watch(
+                  _homeRecommendationsVisibleProvider,
+                ),
+              ),
+            ),
+          ],
+          child: const MaterialApp(home: Scaffold(body: FeedScreen())),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('搜索感兴趣的内容'), findsOneWidget);
+      expect(find.textContaining('首页推荐已关闭'), findsOneWidget);
+      expect(find.byType(CustomScrollView), findsNothing);
+      expect(repository.calls, isEmpty);
+      ProviderScope.containerOf(tester.element(find.byType(FeedScreen)))
+          .read(_homeRecommendationsVisibleProvider.notifier)
+          .show();
+      await tester.pumpAndSettle();
+      expect(repository.calls, ['recommended:1']);
+      expect(find.text('搜索感兴趣的内容'), findsNothing);
+      expect(find.byType(CustomScrollView), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -558,6 +595,18 @@ final class _HomeRepository implements HomeRepository {
       ),
     ], hasMore: false);
   }
+}
+
+final _homeRecommendationsVisibleProvider =
+    NotifierProvider<_HomeRecommendationsVisibility, bool>(
+      _HomeRecommendationsVisibility.new,
+    );
+
+final class _HomeRecommendationsVisibility extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void show() => state = true;
 }
 
 final class _FeedRepository implements FeedRepository, RankingFeedRepository {

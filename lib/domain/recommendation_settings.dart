@@ -10,6 +10,7 @@ final class RecommendationSettings {
   RecommendationSettings({
     this.source = RecommendationSource.web,
     this.featuredSource = FeaturedSource.automatic,
+    this.showHomeRecommendations = true,
     this.openStoryCardsInFeed = _defaultOpenStoryCardsInFeed,
     this.reportInteractions = _defaultReportInteractions,
     this.keepPrevious = false,
@@ -40,6 +41,7 @@ final class RecommendationSettings {
   const RecommendationSettings.defaults({
     this.source = RecommendationSource.web,
     this.featuredSource = FeaturedSource.automatic,
+    this.showHomeRecommendations = true,
   }) : openStoryCardsInFeed = _defaultOpenStoryCardsInFeed,
        reportInteractions = _defaultReportInteractions,
        keepPrevious = false,
@@ -63,6 +65,7 @@ final class RecommendationSettings {
   static const maximumDurationSeconds = 604800;
   static const maximumPlayCount = 2147483647;
 
+  final bool showHomeRecommendations;
   final bool openStoryCardsInFeed, reportInteractions;
   final bool keepPrevious, showPreviousMarker, exemptFollowed, filterRelated;
   final RecommendationSource source;
@@ -120,6 +123,7 @@ final class RecommendationSettings {
               .where((s) => s.name == value['featuredSource'])
               .firstOrNull ??
           FeaturedSource.automatic,
+      showHomeRecommendations: flag('showHomeRecommendations', true),
       openStoryCardsInFeed: flag(
         'openStoryCardsInFeed',
         _defaultOpenStoryCardsInFeed,
@@ -143,6 +147,7 @@ final class RecommendationSettings {
   Map<String, Object?> toJson() => {
     'source': source.name,
     'featuredSource': featuredSource.name,
+    'showHomeRecommendations': showHomeRecommendations,
     'openStoryCardsInFeed': openStoryCardsInFeed,
     'reportInteractions': reportInteractions,
     'keepPrevious': keepPrevious,
@@ -159,6 +164,7 @@ final class RecommendationSettings {
   RecommendationSettings copyWith({
     RecommendationSource? source,
     FeaturedSource? featuredSource,
+    bool? showHomeRecommendations,
     bool? openStoryCardsInFeed,
     bool? reportInteractions,
     bool? keepPrevious,
@@ -173,6 +179,8 @@ final class RecommendationSettings {
   }) => RecommendationSettings(
     source: source ?? this.source,
     featuredSource: featuredSource ?? this.featuredSource,
+    showHomeRecommendations:
+        showHomeRecommendations ?? this.showHomeRecommendations,
     openStoryCardsInFeed: openStoryCardsInFeed ?? this.openStoryCardsInFeed,
     reportInteractions: reportInteractions ?? this.reportInteractions,
     keepPrevious: keepPrevious ?? this.keepPrevious,
