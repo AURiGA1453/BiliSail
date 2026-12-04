@@ -102,7 +102,7 @@ void main() {
       final snapshot = jsonDecode(
         (await database.readSetting('preferences.v1'))!,
       ) as Map<String, Object?>;
-      expect(snapshot['androidAudioPerformanceMode'], 'powerSaving');
+      expect(snapshot['androidAudioPerformanceMode'], 'none');
       for (final key in legacy.keys) {
         expect(snapshot.containsKey(key), isFalse);
       }
