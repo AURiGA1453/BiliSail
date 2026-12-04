@@ -218,11 +218,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           repository.value.recommendations.showHomeRecommendations,
-          !failSave,
+          failSave,
         );
         expect(
           tester.widget<SwitchListTile>(homeRecommendations).value,
-          !failSave,
+          failSave,
         );
         final desktop = find.widgetWithText(ChoiceChip, '桌面端 / PC');
         await tester.ensureVisible(desktop);
@@ -275,6 +275,10 @@ void main() {
           expect(
             repository.value.recommendations.openStoryCardsInFeed,
             isFalse,
+          );
+          expect(
+            repository.value.recommendations.showHomeRecommendations,
+            isTrue,
           );
           expect(repository.value.theme, AppThemePreference.dark);
         }
