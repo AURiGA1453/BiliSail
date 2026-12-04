@@ -25,6 +25,8 @@
 
 PowerShell 7 是跨平台 shell；Ubuntu 上复用 `.ps1` 不要求 Windows。Windows 原生构建需要对应架构的 Windows 主机与 Visual Studio 工具链，macOS 构建需要 macOS/Xcode 主机。`enable_macos` 同时控制 arm64 和 x64；两项现在均使用 Apple Silicon runner 及 ARM64 Flutter SDK，产物和 mux 按目标架构隔离，SDK／Pub 按宿主 ABI 共享。arm64 启用 `--enable-macos-arm64-only`，x64 显式关闭；两者通过固定 SDK 的 `FLUTTER_XCODE_ARCHS` 指定 `arm64`／`x86_64`，mux 同步交叉编译对应切片。Intel Mac 上的本地 x64 打包入口仍保留。参见 [Flutter Windows 构建](https://docs.flutter.dev/platform-integration/windows/building)、[GitHub runner 范围](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。
 
+手动运行 CI 且当前仓库没有 Android 发布签名 secrets 时，可只启用 Android 目标并勾选 `android_preview_signing`，构建 Android 验证包。该输入默认关闭；显式开启后工作流不注入发布 keystore、密码、alias 或证书 SHA，由 `tool/android-signing.ps1` 使用临时 debug key 签名，产物仍使用正式包名，只改变签名，不能作为可升级的正式发布包。PR 构建继续自动使用同一预览签名路径。
+
 Flutter 使用 main channel。所有构建从[项目 SDK 固定值](../../.flutter-version)读取同一完整 Git 提交，通过[安装脚本](../../tool/setup-flutter-main.ps1)签出 main 并下载对应引擎。发布复用校验检查构建信息中的频道和提交。根及各包保留各自 `pubspec.lock`，pub 缓存键包含锁文件哈希。Actions 使用已查询的提交 SHA，并以注释标明主版本。Android SDK/NDK 由该 SDK 的 Flutter Gradle 配置选择，AGP/Gradle 版本沿用工程。Apple 构建按目标从矩阵读取 Xcode 版本，在 Flutter 和 mux 编译前通过 `DEVELOPER_DIR` 选择工具链，并打印 Xcode、Swift 和 SDK 版本。系统映像仍由对应 runner 提供，不能据此宣称完全可重现的原生工具链。
 
 iOS 使用 27.1 SDK，让系统在 iPhone Duo 展开时提供完整内屏窗口。CI 从最终 IPA 读取 `DTSDKName` 和 `MinimumOSVersion`，检查打包使用的 SDK 和 iOS 15.0 部署下限。[GitHub runner 镜像清单](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md) · [Apple 适配说明](https://developer.apple.com/iphone-duo/prepare/)
